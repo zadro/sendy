@@ -1,4 +1,9 @@
-# zadro/sendy
+# Sendy PHP Client
+
+[![Version](https://img.shields.io/packagist/v/zadro/sendy.svg?style=flat-square)](https://packagist.org/packages/zadro/sendy)
+[![Downloads](https://img.shields.io/packagist/dt/zadro/sendy.svg?style=flat-square)](https://packagist.org/packages/zadro/sendy)
+[![PHP](https://img.shields.io/packagist/php-v/zadro/sendy.svg?style=flat-square)](https://packagist.org/packages/zadro/sendy)
+[![License](https://img.shields.io/packagist/l/zadro/sendy.svg?style=flat-square)](LICENSE)
 
 A small PHP client for the [Sendy.co](https://sendy.co/api) API: subscribers, lists, brands and campaigns. It needs PHP 7.4 or newer and curl, with no other dependencies.
 
