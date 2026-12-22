@@ -1,0 +1,30 @@
+{
+    "name": "zadro/sendy",
+    "description": "PHP client for the Sendy.co API: subscribers, lists, brands and campaigns. Needs only curl.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["sendy", "sendy.co", "sendy-api", "newsletter", "email", "email-marketing", "mailing-list", "subscribers", "unsubscribe", "campaign", "api"],
+    "homepage": "https://www.zadrosolutions.com",
+    "authors": [
+        {
+            "name": "Dario Zadro",
+            "email": "dario@zadro.co",
+            "homepage": "https://www.zadrosolutions.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/zadro/sendy/issues",
+        "source": "https://github.com/zadro/sendy"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-ctype": "*",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Zadro\\Sendy\\": "src/"
+        }
+    }
+}
