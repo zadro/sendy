@@ -1,6 +1,6 @@
 <?php
 
-namespace Zadro\Sendy;
+namespace Zadro;
 
 /**
  * Sendy API client (https://sendy.co/api): subscribers, lists, brands and campaigns.
@@ -13,6 +13,12 @@ namespace Zadro\Sendy;
  */
 class Sendy
 {
+    /** Statuses never added again. Sendy's API would reactivate them. */
+    const BLOCKED = [
+        'Bounced',
+        'Complained',
+    ];
+
     protected string $installationUrl;
     protected string $apiKey;
     protected string $listId;
@@ -43,30 +49,22 @@ class Sendy
     /**
      * Add or update a subscriber. $fields are the list's custom fields by personalization tag. With
      * retryWithoutFields, a rejected push is repeated with the address and name only.
+     * An Unsubscribed, Bounced or Complained address is not added again: ok is false and message is the status.
      */
     public function subscribe(string $email, string $name = '', array $fields = []): array
     {
-        if ($this->listId === '' || $email === '') {
-            return $this->failure('List ID and email are required.');
-        }
+        return $this->add($email, $name, $fields, array_merge(self::BLOCKED, ['Unsubscribed']));
+    }
 
-        $core = [
-            'list'    => $this->listId,
-            'email'   => $email,
-            'name'    => $name,
-            'boolean' => 'true',
-        ];
-
-        // the left side wins, so a custom field cannot replace a core value
-        $answer = $this->post('subscribe', $core + $fields);
-
-        if ($this->retryWithoutFields && $fields && $answer['ok'] && ! $this->isSubscribed($answer['message'])) {
-            $answer = $this->post('subscribe', $core);
-        }
-
-        $answer['ok'] = $answer['ok'] && $this->isSubscribed($answer['message']);
-
-        return $answer;
+    /**
+     * subscribe() for someone who unsubscribed: this overrides their opt-out. Call it only when that person has
+     * asked to come back and you know the request is theirs (signed in, or confirmed by email).
+     * Never use it for imports, syncs or a form anyone can fill with any address. Bounced and Complained
+     * addresses are still refused.
+     */
+    public function resubscribe(string $email, string $name = '', array $fields = []): array
+    {
+        return $this->add($email, $name, $fields, self::BLOCKED);
     }
 
     /** Marks the address Unsubscribed; it stays on the list. */
@@ -166,6 +164,44 @@ class Sendy
 
         // "Campaign created", "... and now sending", "Campaign scheduled"
         $answer['ok'] = $answer['ok'] && strpos($answer['message'], 'Campaign ') === 0;
+
+        return $answer;
+    }
+
+    protected function add(string $email, string $name, array $fields, array $blocked): array
+    {
+        if ($this->listId === '' || $email === '') {
+            return $this->failure('List ID and email are required.');
+        }
+
+        // a status check that cannot reach Sendy sends nothing
+        $status = $this->status($email);
+
+        if (! $status['ok']) {
+            return $status;
+        }
+
+        if (in_array($status['message'], $blocked, true)) {
+            $status['ok'] = false;
+
+            return $status;
+        }
+
+        $core = [
+            'list'    => $this->listId,
+            'email'   => $email,
+            'name'    => $name,
+            'boolean' => 'true',
+        ];
+
+        // the left side wins, so a custom field cannot replace a core value
+        $answer = $this->post('subscribe', $core + $fields);
+
+        if ($this->retryWithoutFields && $fields && $answer['ok'] && ! $this->isSubscribed($answer['message'])) {
+            $answer = $this->post('subscribe', $core);
+        }
+
+        $answer['ok'] = $answer['ok'] && $this->isSubscribed($answer['message']);
 
         return $answer;
     }

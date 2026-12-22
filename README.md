@@ -18,7 +18,7 @@ composer require zadro/sendy
 ## Set up
 
 ```php
-use Zadro\Sendy\Sendy;
+use Zadro\Sendy;
 
 $sendy = new Sendy([
     'installationUrl' => 'https://sendy.example.com',
@@ -53,6 +53,12 @@ Every API call returns the same shape:
 // add or update; custom fields are keyed by their personalization tag
 $sendy->subscribe('jane@example.com', 'Jane Doe', ['Company' => 'Acme']);
 
+// an Unsubscribed, Bounced or Complained address is left alone:
+// ['ok' => false, 'retry' => false, 'message' => 'Unsubscribed']
+
+// overrides an unsubscribe, see "Resubscribing" below
+$sendy->resubscribe('jane@example.com', 'Jane Doe');
+
 $sendy->unsubscribe('jane@example.com');   // stays on the list as Unsubscribed
 $sendy->delete('jane@example.com');        // removed from the list
 
@@ -68,6 +74,12 @@ To work on another list:
 $sendy->setListId('another-list-id');
 $sendy->getListId();
 ```
+
+## Resubscribing
+
+Sendy's API reactivates an unsubscribed address when it is subscribed again. `subscribe()` prevents that. `resubscribe()` does it on purpose.
+
+Call `resubscribe()` only when the person has asked to come back and you know the request is theirs, for example they are signed in or have confirmed by email. Do not use it for imports, syncs or a public form where anyone can type any address. `Bounced` and `Complained` addresses are refused by both methods.
 
 ## Brands and lists
 
